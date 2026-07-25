@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每周 Todo</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { min-height: 100vh; margin: 0; padding: 42px 28px 60px; color: #34333b; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f7f3ed url('bg.png') center / cover fixed; }
+.app { max-width: 1180px; margin: 0 auto; padding: 42px; border-radius: 26px; background: rgba(255,255,255,.88); box-shadow: 0 18px 50px rgba(78,65,52,.12); backdrop-filter: blur(6px); }
+.page-title { margin: 0; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: 4px; }
+.week-nav { display: flex; align-items: center; justify-content: center; gap: 13px; margin: 12px 0 4px; }
+.week-nav button { padding: 6px 9px; border: 0; border-radius: 8px; color: #6c6871; background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.week-nav button:hover { color: #4e78c6; background: #eef4ff; }
+#weekDisplay { min-width: 158px; color: #77737a; text-align: center; font-size: 14px; }
+.subtitle { margin: 13px 0 0; color: #9a969d; text-align: center; font-size: 13px; letter-spacing: .6px; }
+.week-board { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 22px; padding-top: 28px; }
+.day-card { --accent:#a9c6ff; --accent-deep:#6288d9; position: relative; min-height: 287px; padding: 25px 18px 18px; border: 1px solid rgba(255,255,255,.85); border-radius: 22px; background: linear-gradient(145deg, color-mix(in srgb,var(--accent) 62%,white), color-mix(in srgb,var(--accent) 84%,white)); box-shadow: 0 9px 18px rgba(76,76,89,.11); }
+.sunday-side-art { display: flex; align-items: flex-end; justify-content: center; min-height: 287px; padding: 8px 4px 0; overflow: hidden; }
+.sunday-side-art img { display: block; max-width: 100%; max-height: 280px; object-fit: contain; mix-blend-mode: multiply; }
+.day-card:nth-child(1) { --accent:#a9c6ff; --accent-deep:#5f83d6; }.day-card:nth-child(2) { --accent:#b8efc2; --accent-deep:#5aa56c; }.day-card:nth-child(3) { --accent:#ffd0a9; --accent-deep:#d77943; }.day-card:nth-child(4) { --accent:#ffef9a; --accent-deep:#b99c29; }.day-card:nth-child(5) { --accent:#f1c0f1; --accent-deep:#b16bb3; }.day-card:nth-child(6) { --accent:#bce8f6; --accent-deep:#568da5; }.day-card:nth-child(7) { --accent:#d9d3ff; --accent-deep:#7468bc; }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 18px; }.day-name { margin: 0; color: var(--accent-deep); font-size: 22px; font-weight: 700; letter-spacing: 1px; }.day-date { display: block; margin-top: 3px; color: rgba(68,65,70,.58); font-size: 12px; font-weight: 400; letter-spacing: 0; }.task-count { color: color-mix(in srgb,var(--accent-deep) 75%,#555); font-size: 13px; white-space: nowrap; }
+.task-list { min-height: 128px; margin: 0; padding: 0; list-style: none; }.task-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(72,61,55,.09); }.task-item:last-child { border-bottom: 0; }.task-check { appearance:none; -webkit-appearance:none; flex:0 0 auto; width:18px; height:18px; margin:1px 0 0; border:1.5px solid var(--accent-deep); border-radius:6px; background:rgba(255,255,255,.6); cursor:pointer; }.task-check:checked { background:var(--accent-deep); }.task-check:checked::after { content:'✓'; display:block; color:#fff; font-size:13px; font-weight:700; line-height:15px; text-align:center; }.task-text { flex:1; min-width:0; color:#45424a; font-size:15px; line-height:1.45; outline:none; word-break:break-word; cursor:text; }.task-item.done .task-text { color:#807d83; text-decoration:line-through; text-decoration-thickness:1.5px; }.task-text:focus { border-radius:5px; background:rgba(255,255,255,.5); box-shadow:0 0 0 3px rgba(255,255,255,.25); }.empty-tip { padding-top:10px; color:rgba(61,59,63,.52); font-size:13px; }
+.add-row { display:flex; gap:7px; margin-top:15px; }.task-input { min-width:0; flex:1; padding:9px 10px; border:1px solid rgba(255,255,255,.75); border-radius:10px; outline:none; color:#45424a; background:rgba(255,255,255,.62); font:inherit; font-size:13px; }.task-input:focus { border-color:var(--accent-deep); box-shadow:0 0 0 3px rgba(255,255,255,.38); }.add-btn { flex:0 0 auto; padding:0 11px; border:0; border-radius:10px; color:#fff; background:var(--accent-deep); font:inherit; font-size:13px; cursor:pointer; }.add-btn:hover { filter:brightness(1.06); }.hint { margin:30px 0 0; color:#8c8890; font-size:13px; text-align:center; }
+@media (max-width:980px) { .week-board { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; } } @media (max-width:700px) { body { padding:20px 14px 38px; }.app { padding:28px 18px; border-radius:20px; }.week-board { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding-top:28px; }.day-card,.sunday-side-art { min-height:250px; }.day-card { padding:20px 14px 14px; }.page-title { font-size:28px; } } @media (max-width:430px) { .week-board { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <h1 class="page-title">每周 todo</h1>
+  <nav class="week-nav" aria-label="周导航"><button id="prevWeek">← 上一周</button><button id="thisWeek">本周</button><span id="weekDisplay"></span><button id="nextWeek">下一周 →</button></nav>
+  <p class="subtitle">每周独立保存；进入新的一周，会自动显示新的空白计划。</p>
+  <section class="week-board" id="weekBoard" aria-label="周一到周日待办清单"></section>
+  <p class="hint">点击任务文字即可编辑；打勾后会保留任务并显示删除线。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var STORAGE_KEY = 'weekly_todo_board_v2';
+  var days = ['周一','周二','周三','周四','周五','周六','周日'];
+  var board = document.getElementById('weekBoard');
+  var weekDisplay = document.getElementById('weekDisplay');
+  var viewingWeek = weekStart(new Date());
+  var followingCurrentWeek = true;
+  function copyDate(d) { return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function weekStart(d) { var date=copyDate(d), day=date.getDay() || 7; date.setDate(date.getDate()-day+1); return date; }
+  function addDays(d,n) { var date=copyDate(d); date.setDate(date.getDate()+n); return date; }
+  function key(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function label(d) { return (d.getMonth()+1)+'月'+d.getDate()+'日'; }
+  function load() { try { var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)); return saved && typeof saved==='object' ? saved : {}; } catch(e) { return {}; } }
+  function save(data) { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
+  function tasksFor(data,weekKey,dayIndex) { if (!data[weekKey]) data[weekKey]={}; if (!Array.isArray(data[weekKey][dayIndex])) data[weekKey][dayIndex]=[]; return data[weekKey][dayIndex]; }
+  function render() {
+    var data=load(), weekKey=key(viewingWeek); board.innerHTML=''; weekDisplay.textContent=label(viewingWeek)+' — '+label(addDays(viewingWeek,6));
+    days.forEach(function(day,index) {
+      var tasks=tasksFor(data,weekKey,index), date=addDays(viewingWeek,index), card=document.createElement('article'); card.className='day-card';
+      card.innerHTML='<div class="day-head"><h2 class="day-name">'+day+'<span class="day-date">'+label(date)+'</span></h2><span class="task-count">'+tasks.length+' 项</span></div><ul class="task-list"></ul><div class="add-row"><input class="task-input" aria-label="'+day+'新增待办" placeholder="添加待办…" maxlength="120"><button class="add-btn">添加</button></div>';
+      var list=card.querySelector('.task-list'); if (!tasks.length) list.innerHTML='<li class="empty-tip">这一日还没有安排</li>';
+      tasks.forEach(function(task) { var item=document.createElement('li'), check=document.createElement('input'), text=document.createElement('span'); item.className='task-item'+(task.done?' done':''); check.type='checkbox'; check.className='task-check'; check.checked=!!task.done; check.setAttribute('aria-label','标记“'+task.text+'”完成'); check.addEventListener('change',function(){ toggle(weekKey,index,task.id); }); text.className='task-text'; text.contentEditable='true'; text.spellcheck=false; text.textContent=task.text; text.setAttribute('aria-label','编辑任务'); text.addEventListener('blur',function(){ updateText(weekKey,index,task.id,text.textContent); }); text.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();text.blur();} }); item.appendChild(check); item.appendChild(text); list.appendChild(item); });
+      var input=card.querySelector('.task-input'); card.querySelector('.add-btn').addEventListener('click',function(){ add(weekKey,index,input); }); input.addEventListener('keydown',function(e){if(e.key==='Enter')add(weekKey,index,input);}); board.appendChild(card);
+    });
+    var art=document.createElement('aside'); art.className='sunday-side-art'; art.setAttribute('aria-label','周日旁边的装饰人物'); art.innerHTML='<img src="sunday-side-character.png" alt="树叶精灵装饰">'; board.appendChild(art);
+  }
+  function add(weekKey,index,input) { var text=input.value.trim(); if(!text)return; var data=load(); tasksFor(data,weekKey,index).push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),text:text,done:false}); save(data); render(); }
+  function toggle(weekKey,index,id) { var data=load(); tasksFor(data,weekKey,index).forEach(function(task){if(task.id===id)task.done=!task.done;}); save(data); render(); }
+  function updateText(weekKey,index,id,text) { text=text.trim(); if(!text){render();return;} var data=load(); tasksFor(data,weekKey,index).forEach(function(task){if(task.id===id)task.text=text;}); save(data); render(); }
+  function moveWeek(amount) { viewingWeek=addDays(viewingWeek,amount*7); followingCurrentWeek=false; render(); }
+  document.getElementById('prevWeek').addEventListener('click',function(){moveWeek(-1);}); document.getElementById('nextWeek').addEventListener('click',function(){moveWeek(1);}); document.getElementById('thisWeek').addEventListener('click',function(){viewingWeek=weekStart(new Date());followingCurrentWeek=true;render();});
+  setInterval(function(){var current=weekStart(new Date());if(followingCurrentWeek && key(current)!==key(viewingWeek)){viewingWeek=current;render();}},60000);
+  render();
+}());
+</script>
+</body>
+</html>
